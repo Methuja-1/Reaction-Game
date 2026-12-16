@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reaction Speed Challenge</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px;
+      text-align: center;
+    }
+    .header {
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+    }
+    .header p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    #gameArea {
+      width: 100%;
+      max-width: 520px;
+      height: 300px;
+      border-radius: 20px;
+      background: #2563eb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      padding: 24px;
+    }
+    #gameArea:active {
+      transform: scale(0.98);
+    }
+    #gameArea.waiting {
+      background: #dc2626;
+    }
+    #gameArea.ready {
+      background: #16a34a;
+    }
+    #gameArea.early {
+      background: #d97706;
+    }
+    #statusTitle {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    #statusSub {
+      font-size: 16px;
+      margin: 0;
+      opacity: 0.95;
+    }
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .stat-card {
+      background: #1e293b;
+      padding: 12px 20px;
+      border-radius: 12px;
+      min-width: 140px;
+      border: 1px solid #334155;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>⚡ Reaction Speed Test</h1>
+    <p>Tap or click as fast as you can when the box turns GREEN!</p>
+  </div>
+
+  <div id="gameArea" onclick="handleBoxClick()">
+    <div id="statusTitle">Click to Start</div>
+    <div id="statusSub">Wait for green, then tap immediately</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Last Time</div>
+      <div class="stat-value" id="lastTime">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Best Time</div>
+      <div class="stat-value" id="bestTime">-</div>
+    </div>
+  </div>
+
+  <script>
+    let state = "idle"; // "idle" | "waiting" | "ready" | "result"
+    let startTime = 0;
+    let bestTime = null;
+    let timerId = null;
+
+    const gameArea = document.getElementById("gameArea");
+    const statusTitle = document.getElementById("statusTitle");
+    const statusSub = document.getElementById("statusSub");
+    const lastTimeEl = document.getElementById("lastTime");
+    const bestTimeEl = document.getElementById("bestTime");
+
+    function startWaiting() {
+      state = "waiting";
+      gameArea.className = "waiting";
+      statusTitle.textContent = "Wait for Green...";
+      statusSub.textContent = "Do not click yet!";
+
+      const delay = Math.floor(Math.random() * 2500) + 1500; // 1.5s - 4s
+      timerId = setTimeout(() => {
+        state = "ready";
+        gameArea.className = "ready";
+        statusTitle.textContent = "CLICK NOW!";
+        statusSub.textContent = "Tap as fast as possible!";
+        startTime = performance.now();
+      }, delay);
+    }
+
+    function handleBoxClick() {
+      if (state === "idle" || state === "result") {
+        startWaiting();
+      } else if (state === "waiting") {
+        clearTimeout(timerId);
+        state = "result";
+        gameArea.className = "early";
+        statusTitle.textContent = "Too Soon!";
+        statusSub.textContent = "You clicked before it turned green. Click to try again.";
+      } else if (state === "ready") {
+        const reaction = Math.round(performance.now() - startTime);
+        state = "result";
+        gameArea.className = "";
+        statusTitle.textContent = reaction + " ms";
+        statusSub.textContent = "Click anywhere on the box to play again";
+
+        lastTimeEl.textContent = reaction + " ms";
+        if (bestTime === null || reaction < bestTime) {
+          bestTime = reaction;
+          bestTimeEl.textContent = bestTime + " ms";
+        }
+      }
+    }
+  </script>
+
+</body>
+</html>
