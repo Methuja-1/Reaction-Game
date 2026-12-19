@@ -21,5 +21,5 @@ Once **GitHub Pages** is enabled on the repository, the game will be playable at
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/Methuja-1/Reaction-Game.git](https://github.com/Methuja-1/Reaction-Game.git)
+   git clone [https://github.com/Methuja-1/Reaction-Game.git]
    cd Reaction-Game
